@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mucha cucha</title>
+
+  <!-- Tipografías de Google Fonts (necesitan internet para cargar) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tangerine:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- Base ---------- */
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      /* El gif debe estar en la misma carpeta que este archivo */
+      background: #000 url("fondo.gif") center / cover no-repeat;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #fff;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ---------- Escena: título + botón centrados ---------- */
+    #escena {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      padding: 1rem;
+      text-align: center;
+      transition: opacity 0.4s;
+    }
+
+    /* Título: caligráfica Tangerine, sin sombras ni bordes.
+       Es una letra pequeña de por sí, por eso el tamaño es grande. */
+    #titulo,
+    #titulo-seccion {
+      margin: 0;
+      font-family: "Tangerine", "Times New Roman", Georgia, cursive;
+      font-weight: 700;
+      line-height: 1;
+      color: #ffffff;
+
+    }
+
+    #titulo {
+      font-size: clamp(3.5rem, 12vw, 8rem);
+      transition: color 1.2s ease-in-out; /* el cambio de color es suave */
+    }
+
+    /* El título aparece "quemado" de luz, igual que las fotos */
+    #titulo.brillando,
+    #titulo-seccion.brillando { animation: aparecer-titulo 1.4s ease-out; }
+
+    /* Portada de sección: el título grande y quieto en el centro */
+    #titulo-seccion.portada {
+      font-size: clamp(3.5rem, 12vw, 8rem);
+    }
+
+    /* Mensaje de cierre, debajo del título final */
+    #mensaje-cierre {
+      margin: 0;
+      max-width: min(90vw, 42rem);
+      font-size: clamp(1rem, 0.6rem + 1.3vw, 1.5rem);
+      line-height: 1.5;
+      white-space: pre-line; /* respeta los saltos de línea del texto */
+      color: yellow;
+      text-shadow:
+        -1px -1px 0 #000, 1px -1px 0 #000,
+        -1px  1px 0 #000, 1px  1px 0 #000;
+      animation: aparecer-titulo 1.4s ease-out 0.8s both;
+    }
+
+    @keyframes aparecer-titulo {
+      0%   { opacity: 0;   filter: brightness(2.6) blur(8px); }
+      45%  { opacity: 0.8; filter: brightness(1.7) blur(2px); }
+      100% { opacity: 1;   filter: brightness(1) blur(0); }
+    }
+
+    /* ---------- Título de sección: rebota como el logo del DVD ---------- */
+    #titulo-seccion {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: max-content;
+      max-width: 90vw;
+      text-align: center;
+      font-size: clamp(2.6rem, 7vw, 4.5rem);
+      pointer-events: none;
+      will-change: transform;
+      transition: opacity 0.4s, color 0.2s;
+    }
+
+    /* ---------- Imagen con efecto mágico y2k ---------- */
+    #marco {
+      position: fixed;
+      inset: 0;
+      padding-bottom: 18vh; /* sube las fotos para dejar espacio a los subtítulos */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    #imagen {
+      /* Ajusta aquí: 1 = totalmente sólida, 0.7 = bastante transparente */
+      --opacidad-foto: 0.85;
+      /* Ajusta aquí qué tan redondeadas son las esquinas */
+      border-radius: 24px;
+
+      max-width: 80vw;
+      max-height: 45vh;
+      object-fit: contain;
+      opacity: 0;
+    }
+
+    #imagen.entrando  { animation: aparecer 1.2s ease-out forwards; }
+    #imagen.saliendo  { animation: desaparecer 0.8s ease-in forwards; }
+
+    /* La foto se "quema" de luz y se disuelve, como un reflejo sobre el agua */
+    @keyframes aparecer {
+      0%   { opacity: 0;
+             filter: brightness(2.6) contrast(0.7) blur(8px); }
+      45%  { opacity: 0.7;
+             filter: brightness(1.7) contrast(0.85) blur(2px); }
+      100% { opacity: var(--opacidad-foto);
+             filter: brightness(1) contrast(1) blur(0); }
+    }
+
+    @keyframes desaparecer {
+      0%   { opacity: var(--opacidad-foto);
+             filter: brightness(1) contrast(1) blur(0); }
+      50%  { opacity: 0.7;
+             filter: brightness(1.8) contrast(0.85) blur(2px); }
+      100% { opacity: 0;
+             filter: brightness(2.8) contrast(0.7) blur(8px); }
+    }
+
+    /* Brillos blancos tipo reflejo de sol en el agua */
+    .brillo {
+      position: absolute;
+      width: var(--ancho);
+      height: var(--alto);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center,
+        #fff 0%, #fff 30%, rgba(255, 252, 240, 0.6) 50%, rgba(255, 255, 255, 0) 72%);
+      filter: blur(0.8px);
+      mix-blend-mode: screen;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0);
+      animation: titilar var(--duracion) ease-in-out var(--retraso) forwards;
+    }
+
+    /* Algunos brillos tienen la crucecita de luz de las cámaras viejas */
+    .brillo.cruz::before,
+    .brillo.cruz::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(90deg, transparent, #fff, transparent);
+    }
+    .brillo.cruz::before { width: 500%; height: 1px; }
+    .brillo.cruz::after  {
+      width: 1px; height: 350%;
+      background: linear-gradient(180deg, transparent, #fff, transparent);
+    }
+
+    @keyframes titilar {
+      0%   { opacity: 0;   transform: translate(-50%, -50%) scale(0); }
+      20%  { opacity: 1;   transform: translate(-50%, -50%) scale(1); }
+      35%  { opacity: 0.5; transform: translate(-50%, -50%) scale(0.5); }
+      50%  { opacity: 1;   transform: translate(-50%, -50%) scale(1.15); }
+      70%  { opacity: 0.6; transform: translate(-50%, -50%) scale(0.6); }
+      85%  { opacity: 1;   transform: translate(-50%, -50%) scale(0.9); }
+      100% { opacity: 0;   transform: translate(-50%, -50%) scale(0); }
+    }
+
+    /* ---------- Botón estilo Windows 98 ---------- */
+    .boton-98 {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 1rem;
+      color: #000;
+      background: #c0c0c0;
+      border: none;
+      border-radius: 0;
+      padding: 0.6rem 2.2rem;
+      min-width: 140px;
+      cursor: pointer;
+      box-shadow:
+        inset -1px -1px #0a0a0a,
+        inset 1px 1px #ffffff,
+        inset -2px -2px #808080,
+        inset 2px 2px #dfdfdf;
+    }
+
+    /* Al presionarlo se "hunde" */
+    .boton-98:active {
+      padding: calc(0.6rem + 1px) calc(2.2rem - 1px) calc(0.6rem - 1px) calc(2.2rem + 1px);
+      box-shadow:
+        inset -1px -1px #ffffff,
+        inset 1px 1px #0a0a0a,
+        inset -2px -2px #dfdfdf,
+        inset 2px 2px #808080;
+    }
+
+    /* El recuadro punteado clásico al tener el foco */
+    .boton-98:focus { outline: none; }
+    .boton-98:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+
+    /* ---------- Subtítulos ---------- */
+    #subtitulo {
+      position: fixed;
+      left: 50%;
+      bottom: 8%;
+      transform: translateX(-50%);
+      width: min(92vw, 72rem);
+      padding: 0.8rem 1.2rem 1.6rem;
+      /* Sin recuadro: solo el contorno negro fino para que se lea sobre el gif */
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: clamp(1rem, 0.6rem + 1.3vw, 1.6rem);
+      line-height: 1.4;
+      text-shadow:
+        -1px -1px 0 #000, 1px -1px 0 #000,
+        -1px  1px 0 #000, 1px  1px 0 #000;
+      text-align: center;
+      cursor: pointer;
+      transition: opacity 0.3s;
+      color: yellow;
+    }
+
+    /* Textos muy largos: letra un poco más pequeña */
+    #subtitulo.largo {
+      font-size: clamp(0.95rem, 0.55rem + 1vw, 1.3rem);
+    }
+
+    /* Mensajes firmados: texto en cursiva y autor abajo */
+    #subtitulo .cita {
+      display: block;
+      font-style: italic;
+    }
+    #subtitulo .autor {
+      display: block;
+      margin-top: 0.5em;
+      font-size: 0.85em;
+    }
+    #subtitulo .autor::before {
+      content: "— ";
+    }
+
+    /* Celulares y pantallas verticales: fotos más pequeñas y más arriba */
+    @media (max-aspect-ratio: 3/4) {
+      #marco  { padding-bottom: 30vh; }
+      #imagen { max-height: 33vh; }
+    }
+
+    /* Indicador de "continuar" */
+    #subtitulo::after {
+      content: "▼";
+      position: absolute;
+      right: 0.8rem;
+      bottom: 0.4rem;
+      font-size: 0.8rem;
+      animation: parpadeo 1s steps(1) infinite;
+    }
+
+    @keyframes parpadeo {
+      50% { opacity: 0; }
+    }
+
+    /* ---------- Utilidad para ocultar con fundido ---------- */
+    .oculto {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <main id="escena">
+    <h1 id="titulo"></h1>
+    <p id="mensaje-cierre" hidden></p>
+    <button id="boton" class="boton-98">empezar</button>
+  </main>
+
+  <div id="marco"><img id="imagen" alt=""></div>
+  <h2 id="titulo-seccion" class="oculto"></h2>
+  <div id="subtitulo" class="oculto"></div>
+
+  <script>
+    // =====================================================
+    // CONTENIDO 1: la intro (título + botón empezar).
+    // Cuando termina la última escena, arrancan las secciones.
+    // =====================================================
+    const escenas = [
+      {
+        titulo: "consejos para cumplir 30",
+        subtitulos: [
+          "mmm",
+          "mentiras, no son consejos",
+          "es más bien esto:"
+        ]
+      },
+      {
+        titulo: "tus 30s wrapped",
+        subtitulos: [
+          "eso, el spotify warp o como se diga de estos años",
+          "no son consejos para tener 30",
+          "son los treinta que ya tienes y que has vivido con tanto amor",
+          "así llegastes acá:"
+
+          // Si lo dejas vacío, al darle empezar pasa directo a las secciones
+        ]
+      }
+    ];
+
+    // =====================================================
+    // CONTENIDO 2: las secciones.
+    // El título de cada sección rebota por la pantalla
+    // mientras pasan sus subtítulos.
+    //
+    // Cada subtítulo puede ser:
+    //   - solo texto:      "hola"
+    //   - texto + imagen:  { texto: "hola", imagen: "1.jpg" }
+    //   - mensaje firmado: { texto: "hola", autor: "fulana", imagen: "1.jpg" }
+    //     (el texto sale en cursiva y el autor en el renglón de abajo)
+    //
+    // Agrega o quita secciones, subtítulos e imágenes libremente.
+    // =====================================================
+    const secciones = [
+      {
+        titulo: "conociste muchos lugares",
+        subtitulos: [
+          { texto: "fuiste a pereira muchas veces, pero por primera vez en mucho tiempo fuiste a los nevados y sentiste el aire puntiagudo y la altura en el cuerpo", imagen: "1.jpg" },
+          { texto: "fuiste varias veces a cartagena a comer pescado frito y ver películas con amigos que amas y que te aman", imagen: "2.jpg" },
+          { texto: "fuiste a conocer los apartamentos y las casas de esos mismos amigos que amas y que te aman, no importa si eran muy lejos", imagen: "3.jpg" },
+          { texto: "fuiste a palomino y viste con tus propios ojos que es más fácil conseguir un sushi o una empanada argentina o un pan francés que una arepa de huevo", imagen: "4.jpg" },
+          { texto: "fuiste a buenos aires a conocer a otros amigos que amas y que te aman, y a comer rico, y a viajar en subte, y a coger bus, a coger calor y a ir a conciertos", imagen: "5.jpg" },
+          { texto: "cogiste el tren de la costa para ir a comer un pan con el que habías soñado, a rendirle homenaje a un chef al que admiras, y a conocer el río tigre", imagen: "6.jpg" },
+          { texto: "fuiste a la cdmx, comiste los tacos más ricos del mundo en un taller mecánico, caminaste horas eternas en museos increíbles, viste a las dos fridas en vivo y te comiste los mejores camarones del mundo", imagen: "7.jpg" },
+          { texto: "fuiste a tenochtitlan, te abrumó el calor, subimos a las pirámides de las que tanto habíamos leído, te abrumó también su altura, y la idea de los sacrificios, pero te la pasaste sonriente y roja como un tomate todo el tiempo (no te quemaste uju)", imagen: "8.jpg" }
+        ]
+      },
+      {
+        titulo: "tomaste decisiones difíciles",
+        subtitulos: [
+          { texto: "dejaste de lado la idea del doble programa con publicidad para concentrarte en algo que amas: hacer el mundo más lindo con el diseño gráfico", imagen: "9.jpg" },
+          { texto: "te desilusionaron trabajos y jefes, después fuiste freelance y trabajaste con proyectos distópicos y locos, y después volviste a tener jefes y trabajos", imagen: "10.jpg" },
+          { texto: "compramos una cama usada, un sofá sucio pero hermoso y un par de platos y ollas usadas, y nos mudamos juntos", imagen: "11.jpg" },
+          { texto: "recibiste en tu casa al perro más moco, que te persigue de lado a lado como los paticos de la finca cuando eras chiquita (y como yo)", imagen: "12.jpg" },
+          { texto: "decidiste pedir ayuda para cuidar de ese perro raro y mal mirado y bravo y profundamente cariñoso y chistoso", imagen: "13.jpg" },
+          { texto: "renunciaste por última vez tras la enésima desilusión, pero por fin diste con un trabajo en el que te quieren y te valoran como te mereces", imagen: "14.jpg" },
+          { texto: "cambiamos de apartamento de un día para otro a uno en el que entra el sol por los dos lados, y en el que la ropa en el closet no nos queda oliendo a comida", imagen: "15.jpg" },
+          { texto: "compramos un carro, aprendiste a manejar automático, y, faltando unos días para cumplir tu año 30, lo rayaste por primera vez", imagen: "16.jpg" },
+          { texto: "decidiste escribir y hablar de temas difíciles con la gente que amas cuando lo creíste necesario", imagen: "17.jpg" },
+          { texto: "decidiste cambiar algunos hábitos y meterle caminatas de hora y media a las seis de la mañana y mucho movimiento y mucha comida muy rica y muy nueva a tu vida", imagen: "18.jpg" }
+        ]
+      },
+      {
+        titulo: "hiciste una casa",
+        subtitulos: [
+          { texto: "arreglaste sillas viejas que te gustaron, y que estaban abandonadas", imagen: "19.jpg" },
+          { texto: "compraste muebles y ollas y platos usados antes de tener claro a dónde nos íbamos, pero tenías claro que nos íbamos", imagen: "20.jpg" },
+          { texto: "fuiste a la feria del hogar una vez", imagen: "21.jpg" },
+          { texto: "fuiste a ikea muchas, muchas veces", imagen: "22.jpg" },
+          { texto: "compraste plantas, y después más plantas, y te siguen haciendo falta más plantas", imagen: "23.jpg" },
+          { texto: "compraste cuadros y telas para las paredes", imagen: "24.jpg" },
+          { texto: "imprimiste fotos de los viajes para poner en marcos escarchados del dollarcity", imagen: "25.jpg" },
+          { texto: "metiste a un perro a esa casa que estabas haciendo y se sintió más casa que nunca", imagen: "26.jpg" },
+          { texto: "compraste tapetes, y los intercambiaste de lugar", imagen: "27.jpg" },
+          { texto: "cuando pudiste, compraste también cosas nuevas, obvio, no todo es usado", imagen: "28.jpg" },
+          { texto: "compraste una mesa de comedor usada y rota, pero no importa porque, así por el perro bravo no podamos recibir todavía muchas visitas, cuando podemos todos caben en la mesa", imagen: "29.jpg" },
+          { texto: "llenaste todos, todos los espacios de esa casa que sigues haciendo, con detalles y con recuerdos y con curiosidades y con amor", imagen: "30.jpg" }
+        ]
+      },
+      {
+        titulo: "otras cosas",
+        subtitulos: [
+          { texto: "fuimos a comer con amigos a restaurantes que apenas podíamos pagar vestidos como si fuéramos a cocheros (menos tú obvio)", imagen: "31.jpg" },
+          { texto: "cocinaste muchos almuerzos deliciosos y te estresaste porque el arroz no te quedaba bien en muchos otros", imagen: "32.jpg" },
+          { texto: "juntamos a los parches más extraños en nuestra casa", imagen: "33.jpg" },
+          { texto: "le dijiste adiós a perritos hermosos que te amaron y que amaste profundamente", imagen: "34.jpg" },
+          { texto: "fuiste a cine a ver la película PATOS", imagen: "35.jpg" },
+          { texto: "muy a regañadientes pasaste de la orilla del mar para nadar un poquito en lo profundo", imagen: "35-1.jpg" },
+          { texto: "dices que no escuchas mucha música pero has ido a 76 festivales y 45 conciertos, algunos de amigos muy talentosos", imagen: "35-2.jpg" },
+          { texto: "te emborrachaste a punta de mezcal en cdmx y te enloqueciste", imagen: "35-3.jpg" },
+          { texto: "te gustaba ir a las seis de la mañana con churro hasta la casa jurassic park insignia del batán (hasta que churro se agarró con un perro)", imagen: "35-4.jpg" },
+          { texto: "juegas juegos raros (?) con franco y roque y te aman por charra (creo que uno está tragado pero no estoy seguro cuál)", imagen: "35-5.jpg" }
+        ]
+      },
+      {
+        titulo: "amaste y cuidaste a (y fuiste amada y cuidada x)",
+        subtitulos: [
+          { texto: "churro", imagen: "36.jpg" },
+          { texto: "toti", imagen: "37.jpg" },
+          { texto: "mona", imagen: "38.jpg" },
+          { texto: "carmelo", imagen: "39.jpg" },
+          { texto: "filipa", imagen: "40.jpg" },
+          { texto: "nila", imagen: "41.jpg" },
+          { texto: "manolito", imagen: "42.jpg" },
+          { texto: "pulga", imagen: "43.jpg" },
+          { texto: "tormenta", imagen: "44.jpg" },
+          { texto: "la tita", imagen: "45.jpg" },
+          { texto: "el tito", imagen: "46.jpg" },
+          { texto: "la nana", imagen: "47.jpg" },
+          { texto: "luzca (misue)", imagen: "48.jpg" },
+          { texto: "carlosfelipe (misue)", imagen: "49.jpg" },
+          { texto: "salomé", imagen: "50.jpg" },
+          { texto: "sara", imagen: "51.jpg" },
+          { texto: "camila", imagen: "52.jpg" },
+          { texto: "juanita", imagen: "53.jpg" },
+          { texto: "carolina", imagen: "54.jpg" },
+          { texto: "yoyi", imagen: "55.jpg" },
+          { texto: "jordan", imagen: "56.jpg" },
+          { texto: "fiorella", imagen: "57.jpg" },
+          { texto: "paula", imagen: "58.jpg" },
+          { texto: "daniel", imagen: "59.jpg" },
+          { texto: "raquel", imagen: "60.jpg" },
+          { texto: "juanca", imagen: "60-1.jpg" },
+          { texto: "roque (puede que sea franco)", imagen: "61.jpg" },
+          { texto: "franco (puede que sea roque)", imagen: "62.jpg" },
+          { texto: "sonia", imagen: "63.jpg" },
+          { texto: "hebert (el chiquito de la foto)", imagen: "64.jpg" },
+          { texto: "mateo", imagen: "65.jpg" },
+          { texto: "juana", imagen: "66.jpg" },
+          { texto: "juanpa", imagen: "67.jpg" },
+          { texto: "mariadelosangeles", imagen: "68.jpg" },
+          { texto: "danilo", imagen: "69.jpg" },
+          { texto: "cristian", imagen: "70.jpg" },
+          { texto: "la abuela maría (rest in rip)", imagen: "71.jpg" },
+          { texto: "fede (yo)", imagen: "72.jpg" },
+          { texto: "y los que faltan", imagen: "73.jpg" }
+        ]
+      },
+      {
+        titulo: "lo que se dice sobre la llegada de mariana al tercer piso",
+        subtitulos: [
+          { texto: "Feliz Cumple! Celebro mucho tu vida y poder tenerte como mi familia. Gracias por tu creación que siempre inspira, a tus pintas y el colorido que traes a la vida de todas y todos y ante todo por el amor sincero que compartes con Franco y Roque.  Nos traes mucha ternura , arte y belleza a nuestra vida Mari. Celebramos mucho tenerte cerquita", autor: "juanis villa, concuñada, madre de 2", imagen: "74.jpg" },
+          { texto: "Hola Mari, qué vakaneria que pasemos otro año más siendo parte de nuestras vidas adultas. Me hace muy feliz pensar q todavía faltan muchos más que vamos a poder compartir y reír y comer y acompañarnos 🖤, Que nuestros hijos (churro y torme ) sigan siendo nobios y ya la tqm Grax x tanto", autor: "daniel, dizque amigo, juega fifa", imagen: "75.jpg" },
+          { texto: "Amisha Latina, nunca será suficiente para agradecer toda tu compañía, tu querer, tu sabiduría y tu ser, que esta nueva temporada sea una de las más icónicas, la más coqueta y la más próspera (Guiño Guiño) que nunca falte y siempre viva el amor, la felicidad y los buenos plot twists. Aquí siempre estaré para acompañar todos tus logros, tristezas y cada momento vivido. Te admiro y te quiero mucho amisha. Amén amén amén", autor: "jordi, amisho latino", imagen: "76.jpg" },
+          { texto: "Mi Mayita! Llegaron los 30 con su alegría!! Y sobretodo con la dulzura y el amor que siempre estas dispuesta a compartir , con la disciplina ,  dedicación y responsabilidad con tu salud 💪🫶💃🏽 y con tus sueños que estoy segura se irán transformando y cumpliendo.  Se feliz siempre ! Gracias por estar pendiente de todo y de todos, pero que tu,  siempre seas tu prioridad!! Besitos 😘 😘 😘  amorosos llegan a ti y celebramos tu maravillosa presencia en nuestras vidas ! Eres energía poderosa que alivia y da calma! Gracias hijita !!! Te amooo infinitamente. ❤️🩷❤️🩷🩷❤️🩷🎂🌻🥰", autor: "luz carmenza, mamá, le gusta el viche", imagen: "77.jpg" },
+          { texto: "Hola Mariiii, feliz cumple. Te quiero mucho, me alegra que Daniel y Fede se hicieran amigos de nuevo para  conocerte y ver la persona tan maravillosa y chévere que eres. Espero que seamos amigas por mucho más tiempo, que este año y todos los que vienen sean increíbles🤍", autor: "raquel, amiga y vecina", imagen: "77.jpg" },
+          { texto: "Mi Mari linda, eres creatividad que florece 🌺 y luz que llegó para quedarse y para iluminar ☀️ nuestra vida. Que Dios te regale todo lo lindo que tu nos das! Salud!🍷🍾", autor: "soni y, susue, le gusta el vino", imagen: "78.jpg" },
+          { texto: "Marii de mi corazón, Mariana azucena. Gracias por seguir siendo amigui de esta loca, me vas a matar pero vale la pena recordar ese episodio en la u, casi recién que nos conocimos, bueno, el día que finalizamos primer semestre y creo que esto lo recordaremos toda la vida cuando le mostraste media nalga a la plazoleta de la u, cuando caminabas JAJAJAJA porque ibas de vestido azul (muy bella, por cierto). Y más que todo porque ese día tuviste una cita muy importante con el amorsh de tu vida y más porque ese día, si no estoy mal fue el inicio de la relación con Fede. Hay muchas más, pero la primera nunca se olvida. 🤣🤣 Sabes que te amoro montones y que siempre podrás contar con esta amigui loquirris. Con mucho amort", autor: "paula, amiga y diseñadora ux/ui, le gusta el chisme", imagen: "78.jpg" },
+          { texto: "Ay Mary querida, que decirte... Les Luthiers tiene una obra que se llama «Quien conociera a María, amaría a María». Si se pudiera recomponer yo diria que quien conociera a Mariana amaria a Mariana, no rima pero es verdad jaja. Cuando uno tiene hijos cree que son lo maximo, lo más lindo, lo más noble. Cuando uno conoce una persona como tú, es como si encontrara una hija. Asi de especial eres! Doy gracias a Dios por tenerte como familia y sentirte tan compenetrada y cercana. Nosotros tambien somos una familia disfuncional (quien no?). Y semejante loco que te tocó, solo puede sentirse orgulloso de que Dios lo haya premiado de semejante modo! Y nosotros... También y  Felices!! Gracias, de verdad gracias. Espero que podamos seguir siendo familia aqui y en la eternidad. Abrazooo!!", autor: "hebertolo, susue, no le sale escribir corto", imagen: "78.jpg" },
+          { texto: "Mari! Gracias por aguantarte a Fede, y por querer tanto a Franco y Roque. Gracias meterte en nuestra familia y espero que podamos celebrar muchos años más!", autor: "mateo, cuñado, comunista", imagen: "78.jpg" },
+          { texto: "Hola, hija: Siempre te he dicho que eres un regalito de Dios. Te deseo un feliz cumpleaños y que sean muchos más. Que Dios te bendiga y te llene de alegría, junto a todos los seres queridos que te aman. Cuídate mucho. Te extraño y te pienso todos los días. Gracias por ser un ser de luz, que nos demuestras tu amor a cada uno. Te amo mucho; eres un ser único y especial. Aquí estaré siempre para lo que necesites. Te envío un atrapa puchis, Care Berenjena de mi vida te amoooo demasiado rayando en la locura sin arreglo ni tratamiento a la vista. 😘🥰😍❤️❤️❤️❤️", autor: "carlosfelipe, papá, fan de la arepaburger", imagen: "78.jpg" },
+          { texto: "Mariana es un ser humano que es conocido por su dulzura y su ser auténtico. Cualquiera que la conozca profundamente sabrá que tiene un corazón dispuesto a dar sin recibir nada a cambio. Ella es luz y puerto seguro", autor: "sara, hermana, no sé por qué lo escribió así, pero de acuerdo con todo", imagen: "78.jpg" },
+          { texto: "Hola marimar, feliz cumpleaños, gracias por todo te re TQM, que las pases bien las mejores, ahhh mentiras feliz cumple mariii, te quiero mucho que la pases muy bien y muy rico te quiero mucho muchas gracias gracias", autor: "chris, cuñado, era hincha del junior, ya no", imagen: "78.jpg" }
+
+        ]
+      }
+    ];
+
+    // =====================================================
+    // CONTENIDO 3: el cierre.
+    // Aparece al dar clic después del último mensaje.
+    // Para hacer saltos de línea en el mensaje usa \n
+    // =====================================================
+    const cierre = {
+      titulo: "02/12/26",
+      mensaje: "en estos días recordé que estrenando nuestra casa invitaste a chris a almorzar y cuando acabó te dio las gracias, tu dijiste «es con mucho amor», y él te respondió «se nota». así vas por la vida tú, 30 años haciendo notar el amor. feliz cumpleaños, te amamos mucho. te amo mucho."
+    };
+
+    // =====================================================
+    // AJUSTES DE EFECTOS
+    // =====================================================
+    const VELOCIDAD_TITULO = 120;  // píxeles por segundo del título rebotón
+    const COLORES_TITULO = ["#e3e2ff", "#ff9de2", "#9de7ff", "#fff59d", "#b6ff9d", "#ffb86b"];
+    const CANTIDAD_BRILLOS = 45;       // cuántos brillos aparecen sobre la foto
+    const PROPORCION_CRUCES = 0.25;    // qué parte de los brillos lleva crucecita (0 a 1)
+    const BRILLOS_TITULO = 35;         // brillos cuando aparece el título estático
+    const BRILLOS_TITULO_REPASO = 10;  // brillitos que titilan de vez en cuando sobre él
+    const CADA_CUANTO_REPASO = 3000;   // cada cuántos milisegundos (0 = nunca)
+    const CADA_CUANTO_COLOR = 2000;    // cada cuántos milisegundos cambia de color el título inicial (0 = nunca)
+
+    // =====================================================
+    // LÓGICA (no necesitas tocar esto para cambiar textos)
+    // =====================================================
+    const escenaEl         = document.getElementById("escena");
+    const tituloEl         = document.getElementById("titulo");
+    const botonEl          = document.getElementById("boton");
+    const subtituloEl      = document.getElementById("subtitulo");
+    const tituloSeccionEl  = document.getElementById("titulo-seccion");
+    const marcoEl          = document.getElementById("marco");
+    const imagenEl         = document.getElementById("imagen");
+    const mensajeCierreEl  = document.getElementById("mensaje-cierre");
+
+    // "inicio" = título + botón, "subtitulos" = intro,
+    // "secciones" = secciones, "cierre" = escena final
+    let modo = "inicio";
+    let escenaActual = 0;
+    let lineaActual  = 0;
+
+    // Todas las secciones en una sola fila de pasos
+    // (cada sección empieza con su "portada": el título solo, en el centro)
+    const pasos = secciones.flatMap((seccion, i) => [
+      { seccion: i, portada: true },
+      ...seccion.subtitulos.map((sub) =>
+        typeof sub === "string"
+          ? { seccion: i, texto: sub, autor: null, imagen: null }
+          : { seccion: i, texto: sub.texto || "", autor: sub.autor || null, imagen: sub.imagen || null }
+      )
+    ]);
+    let pasoActual = 0;
+
+    // Precarga las imágenes para que no tarden al aparecer
+    pasos.forEach((p) => { if (p.imagen) new Image().src = p.imagen; });
+
+    // ---------- Poner un subtítulo (con o sin autor) ----------
+    const LARGO = 180; // a partir de cuántas letras se achica un poco
+
+    function ponerSubtitulo(texto, autor) {
+      subtituloEl.textContent = "";
+      subtituloEl.classList.toggle("largo", texto.length > LARGO);
+
+      if (autor) {
+        const cita = document.createElement("span");
+        cita.className = "cita";
+        cita.textContent = texto;
+        const firma = document.createElement("span");
+        firma.className = "autor";
+        firma.textContent = autor;
+        subtituloEl.append(cita, firma);
+      } else {
+        subtituloEl.textContent = texto;
+      }
+    }
+
+    // ---------- Intro ----------
+    function mostrarEscena(indice) {
+      escenaActual = indice;
+      tituloEl.textContent = escenas[indice].titulo;
+      subtituloEl.classList.add("oculto");
+      escenaEl.classList.remove("oculto");
+      modo = "inicio";
+      botonEl.focus();
+      brillarTitulo();
+    }
+
+    function brillarTitulo() {
+      tituloEl.classList.remove("brillando");
+      void tituloEl.offsetWidth; // reinicia la animación
+      tituloEl.classList.add("brillando");
+      lanzarBrillos(tituloEl, BRILLOS_TITULO);
+    }
+
+    // De vez en cuando, unos brillitos sueltos sobre el título
+    if (CADA_CUANTO_REPASO > 0) {
+      setInterval(() => {
+        if (document.hidden) return;
+        if (modo === "inicio" || modo === "cierre") {
+          lanzarBrillos(tituloEl, BRILLOS_TITULO_REPASO);
+        } else if (modo === "secciones" && tituloSeccionEl.classList.contains("portada")) {
+          lanzarBrillos(tituloSeccionEl, BRILLOS_TITULO_REPASO);
+        }
+      }, CADA_CUANTO_REPASO);
+    }
+
+       // El título inicial también va cambiando de color (usa los mismos COLORES_TITULO)
+    let colorTitulo = 0;
+    if (CADA_CUANTO_COLOR > 0) {
+      setInterval(() => {
+        if (modo !== "inicio" && modo !== "cierre") return;
+        colorTitulo = (colorTitulo + 1) % COLORES_TITULO.length;
+        tituloEl.style.color = COLORES_TITULO[colorTitulo];
+      }, CADA_CUANTO_COLOR);
+    }
+    
+    function esUltimaEscena() {
+      return escenaActual === escenas.length - 1;
+    }
+
+    function empezar() {
+      const subs = escenas[escenaActual].subtitulos;
+
+      if (subs.length === 0) {
+        if (esUltimaEscena()) iniciarSecciones();
+        return;
+      }
+
+      escenaEl.classList.add("oculto");
+      lineaActual = 0;
+      ponerSubtitulo(subs[0]);
+      subtituloEl.classList.remove("oculto");
+      modo = "subtitulos";
+    }
+
+    // ---------- Secciones ----------
+    function iniciarSecciones() {
+      if (pasos.length === 0) return;
+      escenaEl.classList.add("oculto");
+      modo = "secciones";
+      pasoActual = 0;
+      iniciarRebote();
+      mostrarPaso(0);
+    }
+
+    function mostrarPaso(i) {
+      const paso = pasos[i];
+
+      if (paso.portada) {
+        mostrarPortada(paso.seccion);
+        return;
+      }
+
+      // Primer subtítulo de la sección: el título se suelta a rebotar
+      if (tituloSeccionEl.classList.contains("portada")) {
+        soltarTitulo();
+      }
+
+      ponerSubtitulo(paso.texto, paso.autor);
+      subtituloEl.classList.remove("oculto");
+
+      mostrarImagen(paso.imagen);
+    }
+
+    // ---------- Portada de cada sección ----------
+    function mostrarPortada(indice) {
+      // Se va la foto y el subtítulo (queda solo el ▼ para indicar que hay que dar clic)
+      mostrarImagen(null);
+      ponerSubtitulo("");
+
+      // El título aparece grande, quieto y centrado, con brillos
+      rebote.pausado = true;
+      tituloSeccionEl.textContent = secciones[indice].titulo;
+      tituloSeccionEl.classList.add("portada");
+      tituloSeccionEl.classList.remove("oculto");
+      rebote.x = (window.innerWidth  - tituloSeccionEl.offsetWidth)  / 2;
+      rebote.y = (window.innerHeight - tituloSeccionEl.offsetHeight) / 2;
+      tituloSeccionEl.style.transform = `translate(${rebote.x}px, ${rebote.y}px)`;
+
+      tituloSeccionEl.classList.remove("brillando");
+      void tituloSeccionEl.offsetWidth;
+      tituloSeccionEl.classList.add("brillando");
+      lanzarBrillos(tituloSeccionEl, BRILLOS_TITULO);
+    }
+
+    function soltarTitulo() {
+      // Se achica manteniendo su centro, y empieza a rebotar desde ahí
+      const cx = rebote.x + tituloSeccionEl.offsetWidth  / 2;
+      const cy = rebote.y + tituloSeccionEl.offsetHeight / 2;
+      tituloSeccionEl.classList.remove("portada");
+      rebote.x = cx - tituloSeccionEl.offsetWidth  / 2;
+      rebote.y = cy - tituloSeccionEl.offsetHeight / 2;
+
+      // Sale en una dirección al azar
+      rebote.vx = VELOCIDAD_TITULO * (Math.random() < 0.5 ? -1 : 1);
+      rebote.vy = VELOCIDAD_TITULO * 0.8 * (Math.random() < 0.5 ? -1 : 1);
+      rebote.pausado = false;
+    }
+
+    // ---------- Cierre ----------
+    function mostrarCierre() {
+      modo = "cierre";
+      rebote.activo = false;
+      tituloSeccionEl.classList.add("oculto");
+      subtituloEl.classList.add("oculto");
+      mostrarImagen(null);
+
+      tituloEl.textContent = cierre.titulo;
+      mensajeCierreEl.textContent = cierre.mensaje;
+      mensajeCierreEl.hidden = false;
+      botonEl.hidden = true;
+      escenaEl.classList.remove("oculto");
+      brillarTitulo();
+    }
+
+    // ---------- Imágenes con destello ----------
+    let imagenActual = null;
+    let turnoImagen = 0; // evita líos si se hace clic muy rápido
+
+    function esperar(ms) {
+      return new Promise((r) => setTimeout(r, ms));
+    }
+
+    function cargarImagen(ruta) {
+      return new Promise((resolver) => {
+        if (imagenEl.getAttribute("src") === ruta && imagenEl.complete) {
+          resolver(imagenEl.naturalWidth > 0);
+          return;
+        }
+        imagenEl.onload  = () => resolver(true);
+        imagenEl.onerror = () => {
+          console.warn("No se encontró la imagen:", ruta);
+          resolver(false);
+        };
+        imagenEl.src = ruta;
+      });
+    }
+
+    function reiniciarAnimacion(clase) {
+      imagenEl.className = "";
+      void imagenEl.offsetWidth; // fuerza al navegador a reiniciar la animación
+      if (clase) imagenEl.className = clase;
+    }
+
+    async function mostrarImagen(ruta) {
+      if (ruta === imagenActual) return;
+      const turno = ++turnoImagen;
+      imagenActual = ruta;
+
+      // 1. Si hay una imagen visible, desaparece con destello
+      if (imagenEl.classList.contains("entrando")) {
+        lanzarBrillos();
+        reiniciarAnimacion("saliendo");
+        await esperar(800);
+        if (turno !== turnoImagen) return;
+        reiniciarAnimacion("");
+      }
+
+      if (!ruta) return;
+
+      // 2. Carga y aparece la nueva con destello
+      const ok = await cargarImagen(ruta);
+      if (!ok || turno !== turnoImagen) return;
+      reiniciarAnimacion("entrando");
+      lanzarBrillos();
+    }
+
+    function aleatorio(lista) {
+      return lista[Math.floor(Math.random() * lista.length)];
+    }
+
+    function lanzarBrillos(elemento = imagenEl, cantidad = CANTIDAD_BRILLOS) {
+      // Los brillos se reparten sobre el área de la foto (y un poquito por fuera)
+      const r = elemento.getBoundingClientRect();
+      const ancho = r.width  || window.innerWidth * 0.5;
+      const alto  = r.height || window.innerHeight * 0.4;
+      const x0 = r.width  ? r.left : (window.innerWidth  - ancho) / 2;
+      const y0 = r.height ? r.top  : (window.innerHeight - alto)  / 2;
+
+      // Se crean en grupitos en fila, como los reflejos del sol en el agua
+      let creados = 0;
+      while (creados < cantidad) {
+        const gx = x0 + ancho * (-0.08 + Math.random() * 1.16);
+        const gy = y0 + alto  * (-0.08 + Math.random() * 1.16);
+        const enGrupo = 1 + Math.floor(Math.random() * 4);
+        const retrasoGrupo = Math.random() * 0.5;
+        let x = gx;
+
+        for (let j = 0; j < enGrupo && creados < cantidad; j++, creados++) {
+          const b = document.createElement("span");
+          b.className = Math.random() < PROPORCION_CRUCES ? "brillo cruz" : "brillo";
+
+          // Más anchos que altos
+          const tam = 5 + Math.random() * 9;
+          const w = tam * (1.5 + Math.random() * 1.2);
+          b.style.setProperty("--ancho", w + "px");
+          b.style.setProperty("--alto", tam + "px");
+          b.style.setProperty("--duracion", (0.6 + Math.random() * 0.7) + "s");
+          b.style.setProperty("--retraso", retrasoGrupo + Math.random() * 0.25 + "s");
+
+          b.style.left = x + "px";
+          b.style.top  = gy + (Math.random() - 0.5) * 6 + "px";
+          x += w * (0.9 + Math.random() * 0.8);
+
+          marcoEl.appendChild(b);
+          b.addEventListener("animationend", () => b.remove());
+        }
+      }
+    }
+
+    // ---------- Título rebotón estilo logo de DVD ----------
+    const rebote = {
+      x: 30, y: 30,
+      vx: VELOCIDAD_TITULO, vy: VELOCIDAD_TITULO * 0.8,
+      anterior: 0,
+      color: 0,
+      activo: false,
+      pausado: false
+    };
+
+    function iniciarRebote() {
+      if (rebote.activo) return;
+      rebote.activo = true;
+      rebote.anterior = 0;
+      requestAnimationFrame(moverTitulo);
+    }
+
+    function cambiarColor() {
+      rebote.color = (rebote.color + 1) % COLORES_TITULO.length;
+      tituloSeccionEl.style.color = COLORES_TITULO[rebote.color];
+    }
+
+    function moverTitulo(tiempo) {
+      if (!rebote.activo) return;
+
+      // Tiempo desde el cuadro anterior (limitado para que no salte si cambias de pestaña)
+      const dt = rebote.anterior ? Math.min((tiempo - rebote.anterior) / 1000, 0.05) : 0;
+      rebote.anterior = tiempo;
+
+      // En la portada el título se queda quieto
+      if (rebote.pausado) {
+        requestAnimationFrame(moverTitulo);
+        return;
+      }
+
+      const maxX = Math.max(0, window.innerWidth  - tituloSeccionEl.offsetWidth);
+      const maxY = Math.max(0, window.innerHeight - tituloSeccionEl.offsetHeight);
+
+      rebote.x += rebote.vx * dt;
+      rebote.y += rebote.vy * dt;
+
+      let choco = false;
+      if (rebote.x <= 0)         { rebote.x = 0;    rebote.vx =  Math.abs(rebote.vx); choco = true; }
+      else if (rebote.x >= maxX) { rebote.x = maxX; rebote.vx = -Math.abs(rebote.vx); choco = maxX > 0; }
+      if (rebote.y <= 0)         { rebote.y = 0;    rebote.vy =  Math.abs(rebote.vy); choco = true; }
+      else if (rebote.y >= maxY) { rebote.y = maxY; rebote.vy = -Math.abs(rebote.vy); choco = maxY > 0; }
+
+      if (choco && dt > 0) cambiarColor();
+
+      tituloSeccionEl.style.transform = `translate(${rebote.x}px, ${rebote.y}px)`;
+      requestAnimationFrame(moverTitulo);
+    }
+
+    // ---------- Avanzar (clic, tap o tecla) ----------
+    function avanzar() {
+      if (modo === "subtitulos") {
+        const subs = escenas[escenaActual].subtitulos;
+        lineaActual++;
+
+        if (lineaActual < subs.length) {
+          ponerSubtitulo(subs[lineaActual]);
+        } else if (!esUltimaEscena()) {
+          mostrarEscena(escenaActual + 1);
+        } else {
+          iniciarSecciones();
+        }
+      } else if (modo === "secciones") {
+        if (pasoActual + 1 < pasos.length) {
+          pasoActual++;
+          mostrarPaso(pasoActual);
+        } else {
+          mostrarCierre();
+        }
+      }
+    }
+
+    // Botón "empezar"
+    botonEl.addEventListener("click", (e) => {
+      e.stopPropagation(); // evita que este mismo clic avance el subtítulo
+      empezar();
+    });
+
+    // Clic o tap en cualquier parte de la pantalla
+    document.addEventListener("click", avanzar);
+
+    // Teclado: flecha derecha, flecha abajo, Enter o espacio
+    document.addEventListener("keydown", (e) => {
+      if (modo === "inicio" || modo === "cierre") return;
+      if (["ArrowRight", "ArrowDown", "Enter", " "].includes(e.key)) {
+        e.preventDefault();
+        avanzar();
+      }
+    });
+
+    // Arranca en la primera escena
+    document.fonts.ready.then(() => mostrarEscena(0));
+  </script>
+</body>
+</html>
